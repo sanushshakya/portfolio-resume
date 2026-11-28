@@ -1,0 +1,17 @@
+name: Netlify credentials check (temporary)
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      T: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      S: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - run: |
+          echo "token length: ${#T}  site id length: ${#S}"
+          echo "token has whitespace/newline: $([[ "$T" =~ [[:space:]] ]] && echo yes || echo no)"
+          echo "site id looks like a UUID: $([[ "$S" =~ ^[0-9a-f-]{36}$ ]] && echo yes || echo no)"
+          echo "GET /user -> $(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $T" https://api.netlify.com/api/v1/user)"
+          echo "GET /sites/<id> -> $(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $T" https://api.netlify.com/api/v1/sites/$S)"
+          echo "sites visible to token: $(curl -s -H "Authorization: Bearer $T" 'https://api.netlify.com/api/v1/sites?per_page=100' | jq 'length? // "n/a"')"
+          echo "token can see sanushshakya.com.np: $(curl -s -H "Authorization: Bearer $T" 'https://api.netlify.com/api/v1/sites?per_page=100' | jq -r '[.[]? | select((.custom_domain // "") | test("sanushshakya"))] | length > 0')"
