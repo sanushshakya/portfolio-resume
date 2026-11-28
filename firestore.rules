@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// !! Publishing REPLACES the whole ruleset of the Firebase project. If this project also
+// !! serves other apps/collections, MERGE the `contacts` block below into your existing rules
+// !! instead of pasting over them.
+//
+// Deploy by pasting into Firebase console -> Firestore Database -> Rules
+// (or `firebase deploy --only firestore:rules` if you use the Firebase CLI).
+// Test first in the console's Rules Playground: a `create` on /contacts/x with
+// {name,email,subject,message} strings should be allowed; anything else denied.
+//
+// The portfolio contact form only ever CREATES documents in `contacts` with
+// exactly these four string fields. Everything else is denied to web clients,
+// (Firestore denies every path that no rule matches), so the public web config in the
+// browser bundle cannot be used to read, change or delete messages, or to write
+// arbitrary/oversized data.
+// Limits mirror LIMITS in components/Contact.tsx.
+//
+// Note: rules cannot rate-limit. For that, add Firebase App Check (reCAPTCHA v3)
+// or move the write behind a server function.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /contacts/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'subject', 'message'])
+        && request.resource.data.keys().hasAll(['name', 'email', 'subject', 'message'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string
+        && request.resource.data.email.size() > 3 && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$')
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 120
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 2000;
+      allow read, update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# Deploys are made by GitHub Actions (.github/workflows/deploy.yml), which builds
+# and uploads out/. These settings only apply if Netlify itself ever builds the
+# repo. Response headers live in public/_headers.
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "20"

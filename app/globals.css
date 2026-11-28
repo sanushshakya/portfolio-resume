@@ -1,0 +1,245 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  background: #0a0a0b;
+}
+
+@layer base {
+  :root {
+    --background: 240 6% 4%;
+    --foreground: 60 8% 95%;
+    --card: 240 6% 7%;
+    --card-foreground: 60 8% 95%;
+    --popover: 240 6% 7%;
+    --popover-foreground: 60 8% 95%;
+    --primary: 234 100% 72%;
+    --primary-foreground: 240 6% 4%;
+    --secondary: 240 5% 10%;
+    --secondary-foreground: 60 8% 95%;
+    --muted: 240 5% 10%;
+    --muted-foreground: 240 3% 56%;
+    --accent: 234 100% 72%;
+    --accent-foreground: 240 6% 4%;
+    --destructive: 0 62.8% 45%;
+    --destructive-foreground: 60 8% 95%;
+    --border: 0 0% 100% / 0.1;
+    --input: 0 0% 100% / 0.1;
+    --ring: 234 100% 72%;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-body text-foreground antialiased;
+  }
+  ::selection {
+    background: #6f7cff;
+    color: #0a0a0b;
+  }
+}
+
+@layer utilities {
+  .display {
+    font-family: var(--font-display), sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 0.92;
+  }
+  .label {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+  }
+  /* Small rounded eyebrow tag used above section titles. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--border));
+    background: rgba(255, 255, 255, 0.03);
+    padding: 0.4rem 0.9rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+  }
+  /* Frosted glass surface. */
+  .glass {
+    border: 1px solid hsl(var(--border));
+    background: rgba(255, 255, 255, 0.04);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .text-gradient {
+    background: linear-gradient(100deg, #8f99ff 0%, #b38cff 45%, #ff8fd8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* Card with a soft glow that follows the pointer (--mx/--my set in JS) and a
+   gradient border on hover. Works without JS: the glow just stays centred. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid hsl(var(--border));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  transition: border-color 0.4s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(111, 124, 255, 0.16),
+    transparent 60%
+  );
+}
+.spotlight:hover {
+  border-color: rgba(143, 153, 255, 0.45);
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+/* Faint dot grid used behind the hero. */
+.dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+}
+
+/* Slow-drifting aurora blobs behind the hero. */
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(6%, -8%, 0) scale(1.1);
+  }
+  66% {
+    transform: translate3d(-6%, 6%, 0) scale(0.95);
+  }
+}
+.aurora {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.55;
+  animation: aurora-drift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Pulsing "available" dot. */
+@keyframes ping-soft {
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.ping {
+  animation: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+.marquee-reverse {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Hero headline entrance. Pure CSS so the text does not depend on JS to appear.
+   First visit waits for the intro loader; html.loader-skip is set by an inline
+   script in <head> (repeat visit or reduced motion) for a near-immediate start. */
+@keyframes hero-rise {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+.hero-line {
+  animation: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(0.5s + var(--i, 0) * 0.08s);
+}
+html.loader-skip .hero-line {
+  animation-delay: calc(0.05s + var(--i, 0) * 0.08s);
+}
+
+@media (pointer: fine) {
+  body.has-cursor,
+  body.has-cursor a,
+  body.has-cursor button,
+  body.has-cursor input,
+  body.has-cursor textarea {
+    cursor: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-line,
+  .aurora,
+  .ping {
+    animation: none;
+  }
+  /* About statement: show all words at full brightness (no scroll-linked fade). */
+  .word-reveal {
+    opacity: 1 !important;
+  }
+  /* Skills marquee: stop scrolling and show every item as a wrapped list instead
+     of a frozen, clipped strip. The duplicate loop copy is hidden. */
+  .marquee {
+    overflow: visible;
+  }
+  .marquee-track {
+    animation: none;
+    width: 100%;
+  }
+  .marquee-track > div {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+  .marquee-track > [aria-hidden="true"] {
+    display: none;
+  }
+  .marquee-track span.display {
+    font-size: clamp(1.75rem, 4vw, 3rem);
+  }
+}
